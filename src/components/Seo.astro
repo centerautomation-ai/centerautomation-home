@@ -1,7 +1,12 @@
 ---
 import { SITE } from '../consts';
+import { defaultLocale, languages, locales, localePath, useTranslations, type Locale } from '../i18n';
 
 interface Props {
+	/** Page language. Defaults to English. */
+	lang?: Locale;
+	/** Set on pages that exist in every language (the home page) to emit hreflang links. */
+	alternates?: boolean;
 	title?: string;
 	description?: string;
 	image?: string;
@@ -12,11 +17,15 @@ interface Props {
 	jsonLd?: Record<string, unknown>[];
 }
 
+const lang = Astro.props.lang ?? defaultLocale;
+const t = useTranslations(lang);
+
 const {
 	title,
-	description = SITE.description,
+	alternates = false,
+	description = t.meta.description,
 	image = SITE.ogImage,
-	imageAlt = SITE.ogImageAlt,
+	imageAlt = t.meta.ogImageAlt,
 	type = 'website',
 	noindex = false,
 	jsonLd = [],
@@ -34,7 +43,7 @@ const organization = {
 	url: site.href,
 	logo: new URL(SITE.logo, site).href,
 	email: SITE.email,
-	description: SITE.description,
+	description,
 };
 ---
 
@@ -43,11 +52,14 @@ const organization = {
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 <link rel="sitemap" href="/sitemap-index.xml" />
+{alternates && locales.map((l) => <link rel="alternate" hreflang={languages[l].htmlLang} href={new URL(localePath(l), site).href} />)}
+{alternates && <link rel="alternate" hreflang="x-default" href={new URL(localePath(defaultLocale), site).href} />}
 
 <!-- Open Graph -->
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE.name} />
-<meta property="og:locale" content={SITE.locale} />
+<meta property="og:locale" content={languages[lang].ogLocale} />
+{alternates && locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={languages[l].ogLocale} />)}
 <meta property="og:url" content={canonical} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />

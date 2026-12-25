@@ -4,8 +4,10 @@ Marketing site for [centerautomation.ai](https://centerautomation.ai), built wit
 
 ## Structure
 
-- `src/pages/index.astro` – single-page site: hero, commitments, problem, services, process, why us, tools, FAQ, CTA. Section copy lives in arrays at the top of the file.
-- `src/consts.ts` – site name, description, contact email, primary CTA and nav.
+- The site is available in English (`/`), Turkish (`/tr/`) and German (`/de/`). A flag language switcher sits on the right of the header.
+- `src/i18n/en.ts`, `tr.ts`, `de.ts` – all page copy, one file per language. `en.ts` defines the structure; the others must match it (TypeScript checks this).
+- `src/components/HomePage.astro` – the one-page site: hero, audiences, problem, platform, services, process, why us, tools, FAQ, demo form. `src/pages/index.astro`, `src/pages/tr/index.astro` and `src/pages/de/index.astro` render it per language.
+- `src/consts.ts` – site name, contact email, form endpoint and booking link.
 - `src/layouts/BaseLayout.astro` – header (sticky nav + mobile menu), footer, fonts, icons.
 - `src/components/Seo.astro` – meta tags, Open Graph and JSON-LD (Organization + optional extras such as FAQPage).
 - `src/styles/global.css` – design tokens and shared utilities (`btn-*`, `eyebrow`, `container-page`).

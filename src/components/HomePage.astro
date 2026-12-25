@@ -1,0 +1,299 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from './Logo.astro';
+import DemoSection from './DemoSection.astro';
+import { localePath, useTranslations, type Locale } from '../i18n';
+
+interface Props {
+	lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const h = t.home;
+const ctaHref = `${localePath(lang)}#demo`;
+
+// Interactive "how we build" diagram. `key` links a tile to its detail panel.
+const layers = h.platform.layers;
+type LayerKey = keyof typeof layers;
+const defaultLayer: LayerKey = 'approvals';
+
+const faqSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	inLanguage: lang,
+	mainEntity: h.faq.items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+
+const check = 'M3.5 8.5l3 3 6-7';
+---
+
+<BaseLayout lang={lang} alternates jsonLd={[faqSchema]}>
+	<!-- Hero -->
+	<section aria-labelledby="hero-title" class="container-page grid items-center gap-14 pt-12 pb-20 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pt-20 lg:pb-28">
+		<div>
+			<h1 id="hero-title" class="text-[3.25rem] leading-[1.02] font-semibold tracking-[-0.025em] sm:text-7xl lg:text-[5.25rem]">
+				{h.hero.title}
+			</h1>
+			<p class="lead mt-7 max-w-xl">
+				{h.hero.lead}
+			</p>
+			<div class="mt-9 flex flex-wrap gap-3">
+				<a href={ctaHref} class="btn-primary">{t.layout.cta}</a>
+				<a href="#platform" class="btn-outline">{h.hero.secondary}</a>
+			</div>
+		</div>
+
+		<div class="relative lg:pb-36 lg:pl-20">
+			<!-- Brand graphic in place of a photo. Swap for a team photo later if you like. -->
+			<div class="relative aspect-[4/3.6] overflow-hidden rounded-2xl bg-navy" aria-hidden="true">
+				<div class="absolute top-0 right-0 h-[58%] w-[38%] bg-turquoise"></div>
+				<div class="absolute right-[38%] bottom-0 h-[30%] w-[22%] bg-[#6b7380]"></div>
+				<div class="absolute right-0 bottom-0 h-[42%] w-[38%] bg-white/10"></div>
+				<Logo size={340} title="" class="absolute top-[34%] left-[30%] -translate-x-1/2 -translate-y-1/2 text-white/90" />
+			</div>
+
+			<figure class="card relative z-10 mx-4 -mt-20 p-5 shadow-[0_24px_60px_-24px_rgba(17,24,39,0.35)] sm:mx-8 lg:absolute lg:bottom-0 lg:left-0 lg:m-0 lg:w-[22rem]">
+				<figcaption class="text-[13px] text-subtle">{h.hero.card.caption}</figcaption>
+				<div class="mt-2 flex items-baseline justify-between gap-4">
+					<p class="font-semibold">{h.hero.card.title}</p>
+					<span class="text-sm font-semibold text-subtle">{h.hero.card.tag}</span>
+				</div>
+				<p class="text-[13px] text-subtle">{h.hero.card.sub}</p>
+				<ol class="mt-3 divide-y divide-line border-t border-line text-[15px]">
+					{h.hero.card.run.map((step, i) => (
+						<li class="run-step flex items-center gap-3 py-2.5" style={`--i:${i}`}>
+							<svg viewBox="0 0 16 16" class="size-4 shrink-0 text-ink" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={check} /></svg>
+							<span class="flex-1">{step.label}</span>
+							<span class="text-[13px] text-subtle">{step.detail}</span>
+						</li>
+					))}
+				</ol>
+			</figure>
+		</div>
+	</section>
+
+	<!-- Audiences -->
+	<section aria-labelledby="audience-title" class="container-page pb-20">
+		<h2 id="audience-title" class="h-section">{h.audiences.title}</h2>
+		<ul class="mt-8 flex flex-wrap gap-2.5">
+			{h.audiences.items.map((a) => <li class="chip">{a}</li>)}
+		</ul>
+		<a href="#faq" class="link-arrow mt-8">{h.audiences.faqLink} <span aria-hidden="true">→</span></a>
+	</section>
+
+	<!-- Problem -->
+	<section aria-labelledby="problem-title" class="section">
+		<div class="container-page grid gap-12 lg:grid-cols-2 lg:gap-16">
+			<div>
+				<h2 id="problem-title" class="h-section">
+					{h.problem.titleTop}<br />{h.problem.titleBottom}
+				</h2>
+				<p class="lead mt-6 max-w-lg">
+					{h.problem.lead}
+				</p>
+			</div>
+			<ul class="border-b border-line">
+				{h.problem.items.map((p) => (
+					<li class="grid gap-3 border-t border-line py-7 sm:grid-cols-2 sm:gap-8">
+						<p class="text-lg font-semibold">{p.pain}</p>
+						<p class="text-muted">{p.answer}</p>
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+
+	<!-- Platform -->
+	<section id="platform" aria-labelledby="platform-title" class="section">
+		<div class="container-page">
+			<div class="flex flex-wrap items-end justify-between gap-6">
+				<div class="max-w-2xl">
+					<h2 id="platform-title" class="h-section">{h.platform.title}</h2>
+					<p class="lead mt-5">{h.platform.lead}</p>
+				</div>
+				<a href={ctaHref} class="link-arrow">{h.platform.talk} <span aria-hidden="true">→</span></a>
+			</div>
+
+			<div class="mt-12 grid gap-6 lg:grid-cols-[1.45fr_1fr]" data-layers>
+				<div class="grid gap-3">
+					<button type="button" data-layer="triggers" class="layer-tile">
+						<span class="font-semibold">{layers.triggers.title}</span><span>{layers.triggers.sub}</span>
+					</button>
+					<div class="grid gap-3 sm:grid-cols-[1fr_9rem]">
+						<div class="rounded-2xl border border-ink bg-paper p-3 sm:p-4">
+							<p class="flex items-center gap-2 px-1 pb-3 text-[15px]">
+								<svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={check} /></svg>
+								<span class="font-semibold">{h.platform.workflow}</span>
+								<span class="text-[13px] text-subtle">{h.platform.workflowSub}</span>
+							</p>
+							<div class="grid gap-3 sm:grid-cols-3">
+								{(['ai', 'approvals', 'actions'] as LayerKey[]).map((key) => (
+									<button type="button" data-layer={key} class="layer-tile">
+										<span class="font-semibold">{layers[key].title}</span><span>{layers[key].sub}</span>
+									</button>
+								))}
+							</div>
+							<button type="button" data-layer="logs" class="layer-tile mt-3 w-full">
+								<span class="font-semibold">{layers.logs.title}</span><span>{layers.logs.sub}</span>
+							</button>
+						</div>
+						<button type="button" data-layer="connections" class="layer-tile sm:justify-end">
+							<span class="font-semibold">{layers.connections.title}</span><span>{layers.connections.sub}</span>
+						</button>
+					</div>
+					<button type="button" data-layer="foundation" class="layer-tile">
+						<span class="font-semibold">{layers.foundation.title}</span><span>{layers.foundation.sub}</span>
+					</button>
+				</div>
+
+				<div class="card self-start p-7 sm:p-9" aria-live="polite">
+					{(Object.keys(layers) as LayerKey[]).map((key) => (
+						<div data-panel={key} hidden={key !== defaultLayer}>
+							<h3 class="text-[1.75rem] font-semibold tracking-[-0.01em]">{layers[key].title}</h3>
+							<p class="mt-3 text-lg">{layers[key].headline}</p>
+							<ul class="mt-6 space-y-4">
+								{layers[key].points.map((pt) => (
+									<li class="flex gap-3">
+										<svg viewBox="0 0 16 16" class="mt-1 size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={check} /></svg>
+										{pt}
+									</li>
+								))}
+							</ul>
+						</div>
+					))}
+					<p class="mt-8 text-sm text-subtle">{h.platform.explore}</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Services -->
+	<section id="services" aria-labelledby="services-title" class="section">
+		<div class="container-page">
+			<div class="flex flex-wrap items-end justify-between gap-6">
+				<div class="max-w-2xl">
+					<h2 id="services-title" class="h-section">{h.services.title}</h2>
+					<p class="lead mt-5">{h.services.lead}</p>
+				</div>
+				<a href={ctaHref} class="link-arrow">{h.services.link} <span aria-hidden="true">→</span></a>
+			</div>
+			<div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+				{h.services.items.map((s) => (
+					<article class="card p-7">
+						<h3 class="text-xl font-semibold">{s.team}</h3>
+						<p class="mt-2 text-muted">{s.outcome}</p>
+						<ul class="mt-5 divide-y divide-line border-t border-line text-[15px]">
+							{s.items.map((item) => <li class="py-3">{item}</li>)}
+						</ul>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<!-- Process -->
+	<section id="process" aria-labelledby="process-title" class="section">
+		<div class="container-page">
+			<h2 id="process-title" class="h-section">{h.process.title}</h2>
+			<p class="lead mt-5">{h.process.lead}</p>
+			<ol class="mt-12 grid gap-x-6 gap-y-10 border-t border-ink pt-7 sm:grid-cols-2 lg:grid-cols-5">
+				{h.process.steps.map((s) => (
+					<li>
+						<p class="text-sm font-semibold text-accent">{s.when}</p>
+						<h3 class="mt-3 text-xl font-semibold">{s.title}</h3>
+						<p class="mt-2 text-[15px] text-muted">{s.text}</p>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+
+	<!-- Why us -->
+	<section id="why" aria-labelledby="why-title" class="section">
+		<div class="container-page">
+			<h2 id="why-title" class="h-section">{h.why.title}</h2>
+			<div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+				{h.why.items.map((r) => (
+					<div class="card p-7">
+						<h3 class="text-xl font-semibold">{r.title}</h3>
+						<p class="mt-3 text-muted">{r.text}</p>
+					</div>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<!-- Stack -->
+	<section aria-labelledby="stack-title" class="section">
+		<div class="container-page">
+			<h2 id="stack-title" class="h-section">{h.stack.title}</h2>
+			<p class="lead mt-5 max-w-2xl">{h.stack.lead}</p>
+			<div class="mt-12 grid border-t border-line md:grid-cols-3">
+				{h.stack.groups.map((group, i) => (
+					<div class:list={['py-8 md:pr-8', i > 0 && 'border-t border-line md:border-t-0 md:border-l md:pl-8']}>
+						<h3 class="text-lg font-semibold">{group.title}</h3>
+						<ul class="mt-5 flex flex-wrap gap-2">
+							{group.main.map((t) => <li class="chip border-accent text-accent">{t}</li>)}
+							{group.rest.map((t) => <li class="chip">{t}</li>)}
+						</ul>
+					</div>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<!-- FAQ -->
+	<section id="faq" aria-labelledby="faq-title" class="section">
+		<div class="container-page grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+			<div>
+				<h2 id="faq-title" class="h-section">{h.faq.title}</h2>
+				<p class="lead mt-5">{h.faq.leadBefore}<a href="#demo" class="text-accent underline underline-offset-4">{h.faq.leadLink}</a>{h.faq.leadAfter}</p>
+			</div>
+			<div class="border-b border-line">
+				{h.faq.items.map((f) => (
+					<details class="group border-t border-line py-6">
+						<summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+							{f.q}
+							<span class="text-2xl font-normal text-subtle transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+						</summary>
+						<p class="mt-3 max-w-2xl text-muted">{f.a}</p>
+					</details>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<DemoSection lang={lang} />
+<style>
+		@reference "../styles/global.css";
+
+		.layer-tile {
+			@apply flex cursor-pointer flex-col items-start gap-1 rounded-xl border border-line bg-paper px-4 py-4 text-left text-[13px] text-subtle transition-colors hover:border-accent;
+		}
+		.layer-tile > span:first-child {
+			@apply text-base text-ink;
+		}
+		.layer-tile[aria-pressed='true'] {
+			@apply border-accent bg-accent-soft;
+		}
+		.layer-tile[aria-pressed='true'] > span:first-child {
+			@apply text-accent;
+		}
+	</style>
+
+	<script>
+		// Interactive "how we build" diagram: pressing a tile shows its panel.
+		const root = document.querySelector('[data-layers]');
+		if (root) {
+			const tiles = root.querySelectorAll<HTMLButtonElement>('[data-layer]');
+			const panels = root.querySelectorAll<HTMLElement>('[data-panel]');
+			const select = (key: string) => {
+				tiles.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.layer === key)));
+				panels.forEach((p) => (p.hidden = p.dataset.panel !== key));
+			};
+			tiles.forEach((t) => t.addEventListener('click', () => select(t.dataset.layer!)));
+			select(root.querySelector<HTMLElement>('[data-panel]:not([hidden])')?.dataset.panel ?? 'approvals');
+		}
+	</script>
+</BaseLayout>

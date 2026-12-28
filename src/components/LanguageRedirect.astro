@@ -1,20 +1,26 @@
 ---
-// Picks the visitor's language on their first visit to the English home page (/).
+// Picks the visitor's language on the home pages (/, /tr/ and /de/).
 //
 // The country comes from the browser's time zone (e.g. Europe/Istanbul → Turkey), so no
 // request leaves the page and no IP address is sent to a third party. Rules:
 //   Turkey → /tr/   Azerbaijan → /tr/ (until an Azerbaijani version exists)   Germany → /de/
-//   everywhere else → stays on English
-// A language the visitor picks in the switcher is saved and always wins. Only / redirects:
-// direct links to /tr/ or /de/ are never changed, and search engine bots are left alone.
+//   everywhere else → / (English)
+// The country wins over the link that was opened: a /tr/ link opened in Germany shows German.
+// A language the visitor picks in the switcher is saved and always wins over the country.
+// Search engine bots are never redirected, so every version stays indexed.
+import type { Locale } from '../i18n';
+
+interface Props {
+	lang: Locale;
+}
+
+const { lang } = Astro.props;
 ---
 
-<script is:inline>
-	(function () {
+<script is:inline data-lang={lang}>
+	(function (current) {
 		try {
-			var KEY = 'ca-lang';
-			var saved = localStorage.getItem(KEY);
-			var target = saved;
+			var target = localStorage.getItem('ca-lang');
 			if (!target) {
 				if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || navigator.webdriver) return;
 				var zone = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
@@ -25,9 +31,11 @@
 					'europe/berlin': 'de',
 					'europe/busingen': 'de',
 				};
-				target = byZone[zone];
+				target = byZone[zone] || 'en';
 			}
-			if (target === 'tr' || target === 'de') location.replace('/' + target + '/' + location.search + location.hash);
+			if (target !== current && /^(en|tr|de)$/.test(target)) {
+				location.replace((target === 'en' ? '/' : '/' + target + '/') + location.search + location.hash);
+			}
 		} catch (e) {}
-	})();
+	})(document.currentScript.dataset.lang);
 </script>

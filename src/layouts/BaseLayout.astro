@@ -47,7 +47,7 @@ const footerColumns = [
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 
-		{lang === defaultLocale && Astro.props.alternates && <LanguageRedirect />}
+		{Astro.props.alternates && <LanguageRedirect lang={lang} />}
 		<Seo {...Astro.props} />
 
 		<Font cssVariable="--font-brand" preload />

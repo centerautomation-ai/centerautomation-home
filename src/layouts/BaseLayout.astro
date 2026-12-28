@@ -3,6 +3,7 @@ import { Font } from 'astro:assets';
 import Seo from '../components/Seo.astro';
 import Logo from '../components/Logo.astro';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+import LanguageRedirect from '../components/LanguageRedirect.astro';
 import { SITE } from '../consts';
 import { defaultLocale, languages, localePath, useTranslations, type Locale } from '../i18n';
 import '../styles/global.css';
@@ -46,6 +47,7 @@ const footerColumns = [
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 
+		{lang === defaultLocale && Astro.props.alternates && <LanguageRedirect />}
 		<Seo {...Astro.props} />
 
 		<Font cssVariable="--font-brand" preload />

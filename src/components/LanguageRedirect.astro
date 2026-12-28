@@ -1,0 +1,33 @@
+---
+// Picks the visitor's language on their first visit to the English home page (/).
+//
+// The country comes from the browser's time zone (e.g. Europe/Istanbul → Turkey), so no
+// request leaves the page and no IP address is sent to a third party. Rules:
+//   Turkey → /tr/   Azerbaijan → /tr/ (until an Azerbaijani version exists)   Germany → /de/
+//   everywhere else → stays on English
+// A language the visitor picks in the switcher is saved and always wins. Only / redirects:
+// direct links to /tr/ or /de/ are never changed, and search engine bots are left alone.
+---
+
+<script is:inline>
+	(function () {
+		try {
+			var KEY = 'ca-lang';
+			var saved = localStorage.getItem(KEY);
+			var target = saved;
+			if (!target) {
+				if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || navigator.webdriver) return;
+				var zone = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
+				var byZone = {
+					'europe/istanbul': 'tr',
+					'asia/istanbul': 'tr',
+					'asia/baku': 'tr',
+					'europe/berlin': 'de',
+					'europe/busingen': 'de',
+				};
+				target = byZone[zone];
+			}
+			if (target === 'tr' || target === 'de') location.replace('/' + target + '/' + location.search + location.hash);
+		} catch (e) {}
+	})();
+</script>
